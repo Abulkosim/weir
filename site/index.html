@@ -15,10 +15,14 @@
 <meta property="og:title" content="Weir — Internet speed in your menu bar">
 <meta property="og:description" content="Test download, upload and latency in one click, see what the numbers mean, and keep a local history. macOS and Windows. Free and open source.">
 <meta property="og:url" content="https://abulkosim.github.io/weir/">
+<meta property="og:image" content="https://raw.githubusercontent.com/Abulkosim/weir/main/docs/images/overview-light.png">
+<meta property="og:image:alt" content="Weir showing sample results of 312 Mbps down, 41 Mbps up and 14 ms latency">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/Abulkosim/weir/main/docs/images/overview-light.png">
+<meta name="twitter:image:alt" content="Weir showing sample results of 312 Mbps down, 41 Mbps up and 14 ms latency">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&amp;display=swap">
 <style>
 :root {
   color-scheme: light;
@@ -84,11 +88,10 @@ h1 { font-size: clamp(34px, 5.2vw, 52px); line-height: 1.06; letter-spacing: -.0
 .btn-secondary:hover { background: color-mix(in srgb, var(--accent-soft) 80%, var(--accent)); }
 .btn:active { transform: translateY(1px); }
 .meta { font-size: 14px; color: var(--tertiary); margin: 0; }
-.meta a { color: var(--accent-ink); text-decoration: none; }
-.meta a:hover { text-decoration: underline; }
+.meta a { color: var(--accent-ink); text-underline-offset: 3px; }
 .shot { margin: 0; padding: 22px 8px 0; background: var(--shot); border-radius: 28px; box-shadow: var(--shadow); overflow: hidden; }
 .shot .live { color-scheme: light; display: block; width: 100%; max-width: 412px; height: 460px; margin: 0 auto; border: 0; background: transparent; transition: height .25s ease; }
-.shot figcaption { margin: 0 0 18px; text-align: center; font-size: 13px; color: var(--tertiary); }
+.shot figcaption { margin: 0 0 18px; text-align: center; font-size: 13px; color: var(--secondary); }
 @media (prefers-reduced-motion: reduce) { .shot .live { transition: none; } }
 @media (prefers-color-scheme: dark) { .shot .live { color-scheme: dark; } }
 section { padding: 56px 0; border-top: 1px solid var(--line); }
@@ -140,10 +143,10 @@ footer a:hover { color: var(--ink); }
   </div>
 </header>
 
-<main>
+<main aria-labelledby="title">
   <div class="wrap hero">
     <div>
-      <h1>Internet speed, in your menu bar</h1>
+      <h1 id="title">Internet speed, in your menu bar</h1>
       <p class="lede">Test download, upload and latency in one click from the macOS menu bar or the Windows system tray, and see what the numbers mean for video, calls and games.</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://github.com/Abulkosim/weir/releases/latest">
@@ -169,7 +172,7 @@ footer a:hover { color: var(--ink); }
       <ul class="features">
         <li>
           <h3>One-click test</h3>
-          <p>Download, upload, latency at rest and under load, and jitter. A test takes 12 to 20 seconds.</p>
+          <p>Download, upload, latency at rest and under load, and jitter. A test usually takes 12 to 20 seconds.</p>
         </li>
         <li>
           <h3>Plain meaning</h3>
@@ -177,7 +180,7 @@ footer a:hover { color: var(--ink); }
         </li>
         <li>
           <h3>Data use shown</h3>
-          <p>The estimate is shown before every test. On a hotspot or metered connection, Weir asks first.</p>
+          <p>The popover shows an estimate before you start, up to about 1 GB. Weir asks first if it detects a hotspot or metered connection.</p>
         </li>
         <li>
           <h3>Is it you or the internet?</h3>
@@ -193,7 +196,7 @@ footer a:hover { color: var(--ink); }
         </li>
         <li>
           <h3>Local history</h3>
-          <p>Every test and outage is kept for a year on your computer. Export it as CSV.</p>
+          <p>Weir keeps up to 5,000 tests and outages on your computer for up to a year. Export them as CSV.</p>
         </li>
       </ul>
     </div>
@@ -203,17 +206,17 @@ footer a:hover { color: var(--ink); }
     <div class="wrap cols">
       <div class="prose">
         <h2 id="how">How it works</h2>
-        <p>Weir tests against Cloudflare's speed test servers, the same ones <code>speed.cloudflare.com</code> uses, at the nearest data centre. Each result shows the server and when it ran.</p>
-        <p><strong>Steady numbers, not peaks.</strong> Weir uses several connections, skips the ramp-up, and reports the speed the link holds. If a test stalls or is cut short, Weir says so and shows no number.</p>
+        <p>Weir tests against Cloudflare's speed test servers, the same ones <code>speed.cloudflare.com</code> uses. Each result shows the server and when it ran.</p>
+        <p><strong>Steady numbers, not peaks.</strong> Weir uses several connections, skips the ramp-up, and reports the speed the link holds. If upload fails, Weir keeps the download result and tells you why upload failed.</p>
         <p>Weir measures your connection. It does not change or speed it up.</p>
       </div>
       <div class="prose">
         <h2>Privacy</h2>
         <p>No accounts, telemetry, analytics, or ads. Weir connects only to:</p>
         <ul class="hosts">
-          <li><code>speed.cloudflare.com</code> when you run a test or check your connection</li>
-          <li>Your router and DNS server, only during a connection check</li>
-          <li><code>github.com</code> update checks, daily unless turned off</li>
+          <li><code>speed.cloudflare.com</code> for manual and scheduled tests, connection checks and optional outage checks about once a minute</li>
+          <li>Your router and DNS server during connection checks and to help locate outages. Weir may check the router again when service returns.</li>
+          <li><code>github.com</code> for daily update checks (unless turned off), manual checks and updates you choose to install</li>
         </ul>
         <p>History stays on your computer and never includes your IP address, location, or Wi-Fi name. Details in <a href="https://github.com/Abulkosim/weir/blob/main/PRIVACY.md">PRIVACY.md</a>.</p>
       </div>
@@ -228,7 +231,7 @@ footer a:hover { color: var(--ink); }
         <p><a href="https://github.com/Abulkosim/weir/blob/main/docs/install.md">Full install notes</a></p>
       </div>
       <div class="prose">
-        <p><strong>macOS 12+.</strong> Open the universal <code>.dmg</code> and move Weir to Applications. If macOS blocks it, go to System Settings → Privacy &amp; Security → <strong>Open Anyway</strong>.</p>
+        <p><strong>macOS 12+.</strong> Open the universal <code>.dmg</code> and move Weir to Applications, or run <code>brew install --cask abulkosim/tap/weir</code>. Open Weir. If macOS blocks it, choose <strong>Open Anyway</strong> in System Settings → Privacy &amp; Security. On macOS 12–14, Control-click Weir → <strong>Open</strong> also works.</p>
         <p><strong>Windows x64.</strong> Run the <code>-setup.exe</code>. If SmartScreen warns, choose More info → <strong>Run anyway</strong>.</p>
       </div>
     </div>
