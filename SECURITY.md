@@ -38,7 +38,7 @@ In scope:
 - Update checks or installs that accept an unsigned, altered, or mismatched-version release, or a download from an unexpected address.
 - Network access from the interface, or interface access to commands beyond those Weir exposes.
 - Code execution or crashes through crafted server responses or malformed `history.json` or `settings.json` files.
-- Writes outside Weir's data folder, other than launch at login, CSV export to a location you choose, and installing updates.
+- Writes outside Weir's data folder, other than launch at login, CSV and PDF exports to a location you choose, and installing updates.
 
 Out of scope:
 
