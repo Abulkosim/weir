@@ -16,25 +16,25 @@
 
 Interface preview with sample data.
 
-- **One click, about 20 seconds.** Download, upload, latency at rest and under load, and jitter, against Cloudflare. The server and the time are always shown; a failed or cut-short test shows no number.
+- **One click, about 20 seconds.** Download, upload, latency at rest and under load, and jitter, against Cloudflare. Results show the server and time. If upload fails, you still see the download and why upload failed.
 - **What it means.** "Good for 4K video and calls", or the problem: "Calls may stutter: latency jumps to 180 ms under load".
 - **Is it you or the internet?** One check reads your Wi-Fi, router, DNS and Cloudflare and answers in a sentence: "Your Wi-Fi is fine. The problem is past your router."
-- **Careful with your data.** The data a test will use is shown before it starts and capped at 1 GB. On a hotspot or metered connection Weir asks first. No accounts, ads or tracking; history stays on your computer.
+- **Careful with your data.** The popover shows an estimate before you start, up to about 1 GB. Weir asks first if it detects a hotspot or metered connection. No accounts, ads or tracking; history stays on your computer.
 
 ## Install
 
-Download **v0.7.3** from [GitHub Releases](https://github.com/Abulkosim/weir/releases/latest), or on a Mac: `brew install --cask abulkosim/tap/weir`. Step-by-step guide with uninstall: [docs/install.md](docs/install.md).
+Download the [latest release](https://github.com/Abulkosim/weir/releases/latest). On a Mac you can also run `brew install --cask abulkosim/tap/weir`. See [Install and uninstall](docs/install.md).
 
-| Platform | Download |
+| Platform | File under Assets |
 | --- | --- |
-| macOS 12+ · Apple Silicon and Intel | [Universal DMG](https://github.com/Abulkosim/weir/releases/download/v0.7.3/Weir_0.7.3_universal.dmg) |
-| Windows x64 | [Setup EXE](https://github.com/Abulkosim/weir/releases/download/v0.7.3/Weir_0.7.3_x64-setup.exe) · [MSI](https://github.com/Abulkosim/weir/releases/download/v0.7.3/Weir_0.7.3_x64_en-US.msi) |
+| macOS 12+ · Apple Silicon and Intel | `Weir_<version>_universal.dmg` |
+| Windows x64 | `Weir_<version>_x64-setup.exe` or `Weir_<version>_x64_en-US.msi` |
 
 Builds are not signed with an Apple Developer ID or a Windows publisher certificate, so the first launch shows a warning. Updates are signed and verified in the app.
 
 **macOS.** Drag Weir to Applications and open it. On macOS 15 and later, when **“Weir” Not Opened** appears, click **Done**, then **System Settings → Privacy & Security → Open Anyway**. Weir lives in the menu bar, with no Dock icon. [Details](docs/install.md#macos).
 
-**Windows.** Run the `-setup.exe` (or `.msi`). On **Windows protected your PC**, click **More info → Run anyway**. Smart App Control blocks unsigned apps. [Details](docs/install.md#windows).
+**Windows.** Run the `-setup.exe` (or `.msi`). On **Windows protected your PC**, click **More info → Run anyway**. Smart App Control may block Weir without a **Run anyway** option. [Details](docs/install.md#windows).
 
 **Updates.** Weir checks once a day and installs only when you choose; turn it off in **Settings → Updates**.
 
@@ -47,16 +47,16 @@ Builds are not signed with an Apple Developer ID or a Windows publisher certific
 </p>
 
 - **Result.** Download in large type; upload; idle latency and latency under load; the server, for example "Tested 12 min ago · Cloudflare, Frankfurt".
-- **Your plan.** Enter the speeds you pay for in Settings → Your plan, and each result says "62% of your 500 Mbps plan", in History too. [How it's judged](docs/method.md#your-plan).
+- **Your plan.** Enter the speeds you pay for in Settings → Your plan, and each result says "62% of your 500 Mbps plan". History compares your recent median download with your plan. [How it's judged](docs/method.md#your-plan).
 - **Plain meaning.** Video (Netflix bands), calls (upload, latency under load, jitter), games, and how the line holds up when busy. Thresholds in [docs/method.md](docs/method.md#plain-meaning).
 - **Honest labels.** "Varied 52–118 Mbps" when the rate swings, "Stopped at the data limit, speed may be higher", "Over a day old", and a named reason when a test fails.
-- **Tray icon.** A small gauge that fills while testing, then shows the last result: full, two thirds or one third for good, fair or poor; crossed out when offline. Hover it for the last numbers; right-click to run a test or check the connection without opening the popover.
+- **Tray icon.** A small gauge that fills while testing, then shows the last result: full, two thirds or one third for good, fair or poor; crossed out when offline. Hover it for the last numbers; right-click to run a test or open the connection check.
 - **Keyboard.** Record a shortcut in Settings → Tray & startup → Shortcut to open Weir from any app. In the popover, ⌘T (Ctrl+T) runs a test, ⌘K (Ctrl+K) checks the connection, ⌘, (Ctrl+,) opens Settings, Esc goes back. **Copy summary** in the result details puts the numbers on the clipboard for a chat with your provider.
 - **Check connection.** Wi-Fi signal, router round trip, DNS lookup time and whether Cloudflare answers, each in plain words, about 10 kB, no speed test. Weir never reads your Wi-Fi name.
-- **Scheduled tests, if you want them.** Settings → Scheduled tests (off by default) runs a full test every 6 or 12 hours or once a day, shows the data it will use each month, and waits whenever you're on a hotspot, a metered connection, Low Data Mode or Low Power Mode. Scheduled results are marked with a clock in History.
+- **Scheduled tests, if you want them.** Settings → Scheduled tests (off by default) runs a full test every 6 or 12 hours or once a day, estimates monthly data use, and waits if it detects a hotspot, a metered connection, Low Data Mode, Low Power Mode or Battery Saver. Scheduled results are marked with a clock in History.
 - **Outages, if you want them.** Settings → Outages → Watch for outages (off by default) sends one tiny request a minute, records "No internet until 14:09 · 7 min" in History with where it broke ("Your router was reachable throughout. The break was past it."), and can notify you when the connection drops and returns.
 - **This month.** The top of History shows the month's median download, upload and latency, how long you were offline, failed tests, and last month's download to compare.
-- **History.** Every test for a year, by day, with the median and range, download by hour of day and the slowest hours named. **Export CSV** from History or Settings, for a spreadsheet.
+- **History.** Weir keeps up to 5,000 tests and outages for up to a year. History shows the latest 500 entries, the median and range of the last 30 downloads, and the slowest hours. **Export CSV** in History or Settings saves all entries.
 - **Report for your provider.** **Report** in History saves a PDF of the last 30 days: medians against your plan, how often it fell under half, slow hours, outages, a chart and every test. [What's in it](docs/method.md#provider-report).
 
 ## Why Weir
@@ -80,7 +80,7 @@ Weir's numbers are checked against iperf3 and Cloudflare's own test on shaped li
 
 ## Privacy
 
-Weir contacts `speed.cloudflare.com` when you run a test or check your connection (and once a minute if you turn on outage watching), your own router and DNS server when you check your connection, when an outage-watch check fails, and once when the connection returns, and GitHub to check for updates. It sends no telemetry and stores no IP address, location or Wi-Fi name: history keeps the Cloudflare data-centre code and the numbers. Cloudflare sees your IP address, as with any website. Full list: [PRIVACY.md](PRIVACY.md).
+Weir contacts `speed.cloudflare.com` for manual and scheduled tests, connection checks and optional outage checks about once a minute. Connection checks also probe your router and DNS server. If an outage check fails, Weir may probe your router and, if it stays silent, your DNS server. It may check the router again when service returns. Weir contacts GitHub for updates. It sends no telemetry and stores no IP address, location or Wi-Fi name: history keeps the Cloudflare data-centre code and the numbers. Cloudflare sees your IP address, as with any website. Full list: [PRIVACY.md](PRIVACY.md).
 
 ## Export
 
@@ -91,13 +91,15 @@ CSV columns: `tested_at` (local time with UTC offset), `result` (`ok`, `failed` 
 The app binary answers in JSON for scripts. With Homebrew it is on your `PATH` as `weir`; otherwise use `/Applications/Weir.app/Contents/MacOS/weir` (Windows: `Weir.exe` in the install folder).
 
 ```sh
-weir --json            # the last test, or null
+weir --json            # latest saved result, or null (same as weir last)
 weir history           # every test and outage, oldest first
 weir test              # runs a full test now and prints it
 weir test --allow-metered
 ```
 
-Fields match the CSV export (`tested_at`, `download_mbps`, `latency_under_load_ms` and so on) plus `health` (`good`, `fair` or `poor`), `verdict`, `notes` and `scheduled`. Outages in `weir history` have `until`, `minutes`, `cause` (`router`, `past_router`, `no_network`, `mixed`, or `null` when not known or most checks were unclear), `checks` (the counts: `no_network`, `router`, `past_router`, `unknown`; `null` for outages recorded before 0.8.0) and `message` (the sentence History shows, or `null`). `weir test` refuses a hotspot or metered connection unless you pass `--allow-metered` (exit code 3), prints `{"error": …, "message": …}` and exits 1 if the test fails, and does not add the result to History. Nothing here changes History or settings.
+`weir --json` skips failures and outages. Results use the CSV fields plus `health` (`good`, `fair` or `poor`), `verdict` and `scheduled`. In JSON, `notes` is a list. Failed tests in `weir history` have `tested_at`, `result`, `error` and `message`.
+
+Outages in `weir history` have `until`, `minutes`, `cause` (`router`, `past_router`, `no_network`, `mixed`, or `null` when no cause is known or only one location appears in at most half the checks), `checks` (the counts: `no_network`, `router`, `past_router`, `unknown`; `null` for outages recorded before 0.8.0) and `message` (the sentence History shows, or `null`). `weir test` refuses a detected hotspot or metered connection unless you pass `--allow-metered` (exit code 3), prints `{"error": …, "message": …}` and exits 1 if the test fails, and does not add the result to History. These commands leave History and settings unchanged.
 
 ## Develop
 

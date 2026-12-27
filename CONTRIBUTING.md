@@ -7,7 +7,7 @@ Weir tests internet speed from the menu bar or system tray. Bugs and requests go
 - Weir measures a connection. Never describe it as a way to speed one up.
 - All network access and measurement live in Rust. The interface receives results and progress only.
 - Honest numbers: report the sustained speed, not a peak. A test that fails or is cut short shows no number for that metric and says why. The method is in [docs/method.md](docs/method.md).
-- Tests run only when the user asks. On a metered connection, Weir asks first and shows the data estimate.
+- Full tests run on request or on a schedule the user enables. On a detected metered connection, ask before a manual test and skip scheduled tests.
 - Never store, log, or show the IP address, city, network provider (ASN), coordinates, Wi-Fi name, or router address. Of Cloudflare's response, keep only the data-centre code.
 - No accounts, telemetry, analytics, or crash reporting. Network hosts are listed in [PRIVACY.md](PRIVACY.md#network-requests); adding one needs a strong reason and a PRIVACY.md update.
 
@@ -50,7 +50,7 @@ Open `http://127.0.0.1:1430/?demo=1`. Sample data is labeled as such. Add `&them
 | `offline` | No internet since 14:02 |
 | `design` | Every control in both themes |
 
-States are defined in [`src/lib/demo.ts`](src/lib/demo.ts).
+See [`src/lib/demo.ts`](src/lib/demo.ts) for all test and connection states. [`App.vue`](src/App.vue) handles `design`.
 
 ## Test
 
@@ -62,12 +62,13 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 
 Run `pnpm build` once before the Rust checks; they need the frontend assets. CI runs the same checks with `--locked` ([`ci.yml`](.github/workflows/ci.yml)).
 
-Measurement math is pure and tested on recorded sample fixtures ([`src-tauri/fixtures`](src-tauri/fixtures/README.md)). Backends are tested against a local mock server. Tests never touch the real network. A measurement change needs a fixture and a regression test.
+Measurement math is pure and tested on synthetic samples ([`src-tauri/fixtures`](src-tauri/fixtures/README.md)). Backends are tested against a local mock server. Tests never touch the real network. A measurement change needs a fixture and a regression test.
 
 The parsers for settings, History, Cloudflare's trace and `Server-Timing` headers, and command-line arguments have fuzz targets in [`src-tauri/fuzz`](src-tauri/fuzz). They need nightly Rust and `cargo install cargo-fuzz`:
 
 ```sh
 cd src-tauri/fuzz
+mkdir -p corpus/history_file
 cargo +nightly fuzz run history_file corpus/history_file seeds/history_file -- -max_total_time=120
 ```
 
