@@ -27,7 +27,8 @@ pub fn start(app: AppHandle, runtime: Arc<Runtime>) {
                 && view.testing.is_none()
                 && !view.checking
                 && !crate::platform::low_power();
-            if scheduler.tick(schedule, suitable, runtime.last_test_ms(), unix_ms()) {
+            let now_ms = unix_ms();
+            if scheduler.tick(schedule, suitable, runtime.last_test_ms(now_ms), now_ms) {
                 runtime.start_scheduled(&app);
             }
         }
