@@ -1,12 +1,12 @@
 # Method
 
-How Weir measures a connection. Evidence and sources: [research.md](research.md). Every rule here maps to a pure function in `src-tauri/src/core/` with unit tests on recorded sample fixtures.
+How Weir measures a connection. Evidence and sources: [research.md](research.md). Measurement math lives in [`stats.rs`](../src-tauri/src/core/stats.rs). Tests use [synthetic samples](../src-tauri/fixtures/README.md).
 
 ## Goals
 
 - One number per metric that the link **sustains**, not a peak.
-- Whole test about 12–20 s, 21 s at most.
-- Bounded data: 1 GB ceiling per test, estimate shown before it starts.
+- A test usually takes 12–20 s. Slow replies can make it longer.
+- Cap test transfers at 570 MB down and 350 MB up. The popover shows an estimate including overhead.
 - A test that fails or is cut short shows no number for that metric, and says why.
 
 ## Server
@@ -24,13 +24,13 @@ Cloudflare's speed test endpoints, the same ones speed.cloudflare.com uses:
 - `User-Agent: Weir/<version> (+https://github.com/Abulkosim/weir)`. No Referer or Origin spoofing.
 - Never POST results anywhere. Never store response headers other than `colo`; the rest (`cf-meta-ip`, city, ASN, coordinates) is the user's identity.
 - `colo` maps to a city through a bundled IATA table: "Cloudflare, Frankfurt". Unknown code → "Cloudflare, FRA".
-- 403/429/5xx: stop, show "Cloudflare refused the test" or "Cloudflare server error". Honour `Retry-After` before allowing a retry. No silent retries.
+- A 403 or 429 means "Cloudflare refused the test". A 5xx means "Cloudflare server error". These stop the affected stream. Weir reads `Retry-After` on a 429 but does not enforce a wait.
 
 ## Sequence
 
 ### 0. Pre-flight (≤ 5 s, ~10 kB)
 
-`cdn-cgi/trace` → colo. Fails in 5 s → "No internet" (offline state), nothing else runs.
+`cdn-cgi/trace` → colo. A timeout or connection error shows "No internet". Any pre-flight failure stops the test.
 
 ### 1. Idle latency (~2 s, < 50 kB)
 
@@ -52,13 +52,13 @@ Cloudflare's speed test endpoints, the same ones speed.cloudflare.com uses:
   - 570 MB received. Streams take each request's size from what is left of the cap, so together they stop at it instead of overshooting until the next 100 ms reading.
   On stop, all streams are dropped. Only bytes received before the stop instant count.
 - **Result = steady-window mean** = steady bytes × 8 ÷ steady seconds.
-- Also stored: p10, p50, p90 of steady 250 ms samples. When (p90 − p10) ÷ mean > 25 %, the result says "Varied 280–330 Mbps". The maximum is never shown.
+- History keeps p10 and p90 of steady 250 ms samples. When (p90 − p10) ÷ mean > 25 %, the result says "Varied 52–118 Mbps". The maximum is never shown.
 
 ### 3. Loaded latency (during download and upload)
 
 - The probe connection from step 1, separate from the load (IETF "foreign" probe).
 - One probe every 250 ms. Only probes **sent inside the steady window** count.
-- A probe that times out (2 s) counts as 2000 ms. Dropping it would hide bufferbloat.
+- A failed probe counts as 2000 ms, including a timeout. A probe still in flight when the phase ends is left out.
 - Median per direction, ≥ 5 counted probes, else "Not measured".
 - **Under load = max(download median, upload median).** "Latency 14 ms · 62 ms under load".
 
@@ -67,7 +67,7 @@ Cloudflare's speed test endpoints, the same ones speed.cloudflare.com uses:
 - 300 ms pause after download so queues drain.
 - **Streams:** 4 (6 when idle latency > 100 ms). `POST __up`, body `clamp(stream_rate × T, 32 kB, 25 MB)` with T = `clamp(16 × idle latency, 0.5 s, 2 s)` from one static zero buffer. The first request is 32 kB, not download's 256 kB: a whole request lands in the socket send buffer at once, so the byte counter moves only when one completes, and four 256 kB requests take 8 s on a 1 Mbps uplink, past the stall rule (docs/accuracy.md, F-2). The result needs a steady window of at least 1 s that every stream has finished a request in.
 - **Live gauge:** bytes written to the sockets, 1 s moving average.
-- **Result:** bytes written to the socket overstate delivery (send buffers hold MBs), so the result comes from completed requests. Each request's bytes are spread over its transfer time (response TTFB − server time). Result = bytes carried inside the steady window ÷ the window's wall time. The window ends where the first stream's last completed transfer ends, so no request is still in flight inside it. The time a stream waits between requests counts: adding per-stream rates instead read above what the link carried (docs/accuracy.md, F-5).
+- **Result:** bytes written to the socket overstate delivery (send buffers hold MBs), so the result comes from completed requests. Each request's bytes are spread over its transfer time (response TTFB minus server time, with a minimum of half the TTFB). Result = bytes carried inside the steady window ÷ the window's wall time. The window ends where the first stream's last completed transfer ends, so no request is still in flight inside it. The time a stream waits between requests counts: adding per-stream rates instead read above what the link carried (docs/accuracy.md, F-5).
 - Warm-up and stop rules are the same as download, applied to the socket counter, which is good enough to see the plateau. A steady window under 1 s, or a stream with no finished request in it → the result falls back to the counter mean and is marked "rough".
 - Download failed → upload is skipped.
 
@@ -79,28 +79,27 @@ A phase shows no number unless all hold:
 | --- | --- |
 | Steady window ≥ 2 s (≥ 1 s when the byte cap stopped it) | "Test too short to measure" |
 | No 3 s with zero bytes on every stream | "Connection stalled" |
-| ≥ 50 % of streams alive through the steady window (one restart per stream allowed) | "Connection kept dropping" |
-| Every response is 200 | "Cloudflare refused the test" / "Cloudflare server error" |
-| No network change, sleep or wake during the test | "Network changed during the test" |
-| Not cancelled | "Cancelled" (logged in history, no numbers) |
+| At least half the streams stay alive. Each can retry one transport failure. | "Connection kept dropping" |
+| No detected change in connection type, online status or hotspot status | "Network changed during the test" |
+| Not cancelled | No result or History entry |
 
-Byte cap reached with ≥ 1 s steady → valid, labelled "Stopped at the data limit, speed may be higher".
+If more than half the streams stop, Weir shows the first stream error when available. An upload failure leaves the completed download in place unless you cancelled or the network changed. A valid capped download says "Stopped at the data limit, speed may be higher".
 
 ## Packet loss
 
-Not reported in v0.1. Cloudflare's loss test needs a TURN server; ICMP loss misreads because routers deprioritise ICMP. Probes that don't answer are shown as they are: "3 of 20 checks didn't answer".
+Weir does not report packet loss. It counts replies to the 19 idle probes after warm-up to decide whether latency is valid. A missed HTTP reply alone does not tell you how many packets were lost.
 
 ## Data use
 
 - Ceiling: 570 MB down + 350 MB up + 1 MB probes, plus 8 % for IP and TCP headers and the other direction's ACKs ≈ **1 GB**. It was 600 MB until the accuracy lab showed that a 1 Gbps upload hit its 190 MB cap before it had a steady second, and that a far gigabit link was still ramping when its caps ended the test (docs/accuracy.md, F-1 and F-4); it also measured the old 5 % overhead allowance as too small (F-3).
-- **Estimate before a test:** `E = (min(570, R_d/8 × 7) + min(350, R_u/8 × 6) + 1) × 1.08` MB, where `R` is the median of the last 3 results (Mbps). No history, or a metered link (whose recent results may come from a slower network) → "Uses up to 1 GB". Rounded up to 5 MB below 50 MB, else up to 10 MB, so the estimate never understates.
+- **Estimate before a test:** `E = (min(570, R_d/8 × 7) + min(350, R_u/8 × 6) + 1) × 1.08` MB, where `R` is the median of up to 3 recent results with both speeds (Mbps). No such results, or a metered link (whose recent results may come from a slower network) → "Uses up to 1 GB". Rounded up to 5 MB below 50 MB, else up to 10 MB. Actual use depends on speed and test duration.
   - 100/20 Mbps → about 120 MB. 300/40 → about 320 MB. 1000/100 → about 700 MB.
-- After the test: actual bytes counted, "Used 212 MB".
-- Metered, hotspot or Low Data Mode → the Test button asks first: "You're on a hotspot. Test anyway? Uses about 110 MB".
+- After the test, "Used 212 MB" counts download and upload data only. It excludes probes and network overhead.
+- Metered, hotspot or Low Data Mode → the Test button asks first: "You're on a hotspot. Test anyway? Uses up to 1 GB of your data."
 
 ## Plain meaning
 
-Our own rules, built from Netflix, Zoom, Teams, IETF responsiveness bands and Cloudflare AIM boundaries ([research](research.md#3-what-this-speed-is-good-for--authoritative-thresholds)).
+Our own rules, built from Netflix, Zoom, Teams, IETF responsiveness bands and Cloudflare AIM boundaries ([research](research.md#3-what-this-speed-is-good-for--authoritative-thresholds)). Use the first matching rule for each topic. Speeds are in Mbps.
 
 | Topic | Rule | Copy |
 | --- | --- | --- |
@@ -109,10 +108,13 @@ Our own rules, built from Netflix, Zoom, Teams, IETF responsiveness bands and Cl
 | | 5–15 | "Good for HD video" |
 | | 3–5 | "720p video" |
 | | < 3 | "Video may buffer" |
-| Calls | up ≥ 4, down ≥ 4, under load < 100 ms, jitter < 30 ms | "Good for video calls" |
-| | under load 100–200 ms | "Calls may stutter: latency jumps to N ms under load" |
-| | under load ≥ 200 ms | "Calls will lag when the line is busy" |
+| Calls | no upload result | "Upload not measured" |
 | | up < 1.5 | "Upload too slow for video calls" |
+| | under load ≥ 200 ms | "Calls will lag when the line is busy" |
+| | under load ≥ 100 ms | "Calls may stutter: latency jumps to N ms under load" |
+| | jitter ≥ 30 ms | "Calls may sound choppy: jitter is N ms" |
+| | up ≥ 4 and down ≥ 4 | "Good for video calls" |
+| | else | "Fine for calls at lower video quality" |
 | Games | idle < 20 and increase < 20 | "Good for competitive games" |
 | | idle < 50 and increase < 50 | "Fine for online games" |
 | | else | "Online games may lag" |
@@ -120,7 +122,7 @@ Our own rules, built from Netflix, Zoom, Teams, IETF responsiveness bands and Cl
 | | 30–100 ms | "Slows under load" |
 | | ≥ 100 ms | "Lags under load" |
 
-Increase = under load − idle. The headline sentence picks the most limiting line: "Good for 4K video and calls", or the first problem.
+Increase = under load − idle, with a minimum of zero. Games need idle latency and assume zero increase if loaded latency is missing. The load line needs both. A good result says "Good for 4K video and calls". Otherwise the headline gives priority to poor ratings for video, calls or games, then fair ones. If none apply, it shows a problem under load or "Fine for everyday use".
 
 ## Your plan
 
@@ -134,7 +136,7 @@ Optional, in Settings → Your plan: the download and upload speeds the provider
 
 ## This month
 
-The first card in History ([`month.ts`](../src/lib/month.ts)):
+The first card in History uses the [latest 500 entries](../src/lib/weir.ts), including failures and outages ([`month.ts`](../src/lib/month.ts)).
 
 - The calendar month in local time. Download, upload and idle latency are medians of that month's results, like everything else here; an average would let one bad test drag the number.
 - Offline time adds up outages that overlap the month, counting only the part inside it. With the outage watch off and nothing recorded it says "Outage watch is off", not "No outages".
@@ -158,7 +160,7 @@ Off by default. Settings → Outages → Watch for outages ([`monitor.rs`](../sr
   | a path that changed while the check ran | – | – | unclear |
 
 - A DNS server elsewhere on the home network (a Pi-hole, a NAS) or on this computer can answer while the router is down, so its reply proves nothing and it isn't asked. VPN adapters are found by type, and by name for those that report as plain Ethernet (TAP, Wintun, WireGuard, AnyConnect and similar).
-- The router gets 2 probes (ICMP, or TCP to ports 80, 443 and 53 where ICMP isn't allowed), not the 5 of **Check connection**. The DNS server is asked only when the router is silent, at most twice, and any reply counts, even "server failure": a router forwarding DNS during an upstream outage still answers. Each stage has its own time limit (1 s, 5 s, 3.5 s); a limit hit reads as unclear, never as silence.
+- The router gets 2 probes (ICMP, then TCP to ports 80, 443 and 53 if ICMP is unavailable or gets no reply), not the 5 of **Check connection**. The DNS server is asked only when the router is silent, at most twice, and any reply counts, even "server failure": a router forwarding DNS during an upstream outage still answers. Each stage has its own time limit (1 s, 5 s, 3.5 s); a limit hit reads as unclear, never as silence.
 - Only one router probe runs at a time, and on macOS only replies from the router's address count, so **Check connection** or a `ping` in Terminal can't be mistaken for the router answering. A watch probe waits up to 12 s for one already running (unclear if it can't start), and a probe cut short keeps the next one waiting until its ICMP socket is closed.
 - "No network path" means no usable interface at all. On Windows that is connectivity level None; LocalAccess, which Windows reports when the provider is down, still counts as a path, so the router and DNS server are asked instead of blaming this computer.
 - OS path updates arrive in bursts. Each spell without a network counts as one "no network" check, however many updates it sends, even after a failed check: a Wi-Fi drop right after one failed check is never put down as past the router. Minute checks that find no network count each.
@@ -186,7 +188,7 @@ Off by default. Settings → Outages → Watch for outages ([`monitor.rs`](../sr
 
 - Header: the period, the UTC offset of every time, and the plan if one is set.
 - Medians for download, upload and latency (idle and under load), the download and upload range, the median's share of the plan, and how many tests failed.
-- Plain findings: tests under half the plan, the slowest hours (same rule as History: at least 10 tests over 3 hours of the day, hours under 80 % of the usual median), outages with the longest one and where they broke ("Where it broke: past your router in 3, at your router in 1. Not known for 2."), and failures. If the outage watch is off the report says outages were not monitored, instead of implying there were none.
+- Plain findings: downloads below 50 % of the plan after rounding (excluding capped tests), the slowest hours (same rule as History: at least 10 tests over 3 hours of the day, hours under 80 % of the usual median), outages with the longest one and where they broke ("Where it broke: past your router in 3, at your router in 1. Not known for 2."), and failures. If the outage watch is off the report says outages were not monitored, instead of implying there were none.
 - A chart of every download over the 30 days with the plan as a dashed line, tests under half the plan in red and outages as red marks on the baseline.
 - Every test, newest first, with failures and outages in place (for example "No internet until 14:09 · 7 min · past your router"), and a short note on how Weir measures.
 - No IP address, Wi-Fi name or location; the server is the Cloudflare data-centre code, as in History.
@@ -196,13 +198,13 @@ Off by default. Settings → Outages → Watch for outages ([`monitor.rs`](../sr
 Off by default. Settings → Scheduled tests: every 6 hours, every 12 hours or once a day ([`schedule.rs`](../src-tauri/src/core/schedule.rs)).
 
 - The same full test as the Test button, so results compare. Marked as scheduled in History and the CSV notes, and counted in the provider report.
-- Runs only when the connection has been suitable for 2 minutes: online, no outage, not metered (hotspot, Low Data Mode, cellular, roaming, Windows metered cost), not in Low Power Mode or Battery Saver, and no test or connection check running. Waking from sleep or logging in starts the 2 minutes again.
-- Due when no test, by hand or scheduled, ran within the interval. A cancelled scheduled test is not retried until the next interval.
+- Weir checks about once a minute. For 2 minutes it must see an online connection with no outage or metered warning, no Low Power Mode or Battery Saver, and no test or connection check running. Starting Weir or a gap of more than 3 minutes between checks starts the 2 minutes again.
+- Due when History has no test within the interval. After a scheduled test starts, even if cancelled, the scheduler waits another interval while Weir stays open.
 - A scheduled test never asks to confirm data use, so it never runs where the Test button would ask. A failure goes into History without replacing the last result in the popover.
 - Settings shows the cost before you choose: the per-test estimate × tests a month, for example "About 250 MB a test, 15 GB a month" at every 12 hours.
 
 ## Comparing with other tests
 
-Weir uses 6 parallel streams and a sustained mean. speed.cloudflare.com uses one stream at a time and the 90th percentile of per-request speeds. On links up to ~300 Mbps with low latency the two should agree within about 10 %. On gigabit or high-latency links Weir may read higher because parallel streams fill the link faster. This is checked by hand on the owner's Mac and recorded in [verification.md](verification.md).
+Weir normally uses 6 download streams and 4 upload streams, adding 2 in each direction above 100 ms idle latency. speed.cloudflare.com uses one stream at a time and the 90th percentile of per-request speeds. On links up to ~300 Mbps with low latency the two should agree within about 10 %. On gigabit or high-latency links Weir may read higher because parallel streams fill the link faster. The manual comparison on the owner's Mac is [still pending](verification.md).
 
 On shaped links the accuracy lab checks Weir against the wire, iperf3 and Cloudflare's own test library on every engine change: [accuracy.md](accuracy.md).

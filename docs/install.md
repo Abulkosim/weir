@@ -47,32 +47,32 @@ Weir has no Dock icon or app window; look for its gauge icon in the menu bar. If
 
 1. Download `Weir_<version>_x64-setup.exe` (or the `.msi`).
 2. Run it. If **Windows protected your PC** appears, click **More info → Run anyway**.
-3. The setup program installs Weir for the current user. If WebView2 is missing, it [downloads Microsoft's setup program](https://v2.tauri.app/distribute/windows-installer/#downloaded-bootstrapper), so first installation may need internet access.
+3. The `-setup.exe` installs Weir for the current user. If WebView2 is missing, it [downloads Microsoft's setup program](https://v2.tauri.app/distribute/windows-installer/#downloaded-bootstrapper), so first installation may need internet access.
 4. Weir appears in the system tray. Windows may put new icons in the overflow menu (**^**); drag it onto the taskbar to keep it visible.
 
 A managed device may hide **Run anyway**. See [Microsoft Defender SmartScreen](https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/).
 
-**Smart App Control.** On Windows 11 with Smart App Control on, unsigned apps are blocked with no Run anyway option. Microsoft offers [no per-app exception](https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003). You can turn Smart App Control off in **Windows Security → App & browser control**, or wait for a signed build. On older Windows 11 builds, turning it back on requires reinstalling Windows.
+**Smart App Control.** On Windows 11, Smart App Control checks the app's reputation. If it can't tell whether an unsigned app is safe, it blocks it without a **Run anyway** option. Microsoft offers [no per-app exception](https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003). You can turn Smart App Control off in **Windows Security → App & browser control**, or wait for a signed build. On older Windows 11 builds, turning it back on requires reinstalling Windows.
 
 **Antivirus warnings.** New unsigned files have no reputation yet, so Microsoft Defender or another antivirus may flag one by mistake. Check the file against `SHA256SUMS.txt` and its attestation below. If it matches, report the false positive to [Microsoft's file submission page](https://www.microsoft.com/en-us/wdsi/filesubmission) (choose **Incorrectly detected as malware/malicious**) and [open an issue](https://github.com/Abulkosim/weir/issues/new/choose).
 
 ## Verify a download
 
-Each release includes `SHA256SUMS.txt`. Compare your file's checksum with it:
+Each release includes `SHA256SUMS.txt`. Run the command for your download in the same folder. Replace `<version>` with the version in the filename and compare the result with the matching line in `SHA256SUMS.txt`.
 
 ```sh
-shasum -a 256 Weir_<version>_universal.dmg
+shasum -a 256 "Weir_<version>_universal.dmg"
 ```
 
 ```powershell
-Get-FileHash Weir_<version>_x64-setup.exe -Algorithm SHA256
+Get-FileHash "Weir_<version>_x64-setup.exe" -Algorithm SHA256
 ```
 
 Releases also carry GitHub build attestations and an SPDX SBOM (`weir-<version>.sbom.spdx.json`). With the [GitHub CLI](https://cli.github.com), check that a file was built by this repository's release workflow:
 
 ```sh
-gh attestation verify Weir_<version>_universal.dmg --repo Abulkosim/weir
-gh attestation verify Weir_<version>_x64-setup.exe --repo Abulkosim/weir
+gh attestation verify "Weir_<version>_universal.dmg" --repo Abulkosim/weir
+gh attestation verify "Weir_<version>_x64-setup.exe" --repo Abulkosim/weir
 ```
 
 ## Updates
