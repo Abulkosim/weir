@@ -435,10 +435,7 @@ pub fn update(app: &AppHandle, view: &View) {
         shown.revision = revision;
         if shown.pixels != pixels
             && tray
-                .set_icon_with_as_template(
-                    Some(Image::new_owned(pixels.clone(), size, size)),
-                    cfg!(target_os = "macos"),
-                )
+                .set_icon_templated(Some(Image::new_owned(pixels.clone(), size, size)))
                 .is_ok()
         {
             shown.pixels = pixels;
@@ -504,12 +501,11 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     )?;
     let size = icon_size(app);
     TrayIconBuilder::with_id(TRAY_ID)
-        .icon(Image::new_owned(
+        .icon_templated(Image::new_owned(
             glyph_rgba(size, Glyph::Unknown, icon_style()),
             size,
             size,
         ))
-        .icon_as_template(cfg!(target_os = "macos"))
         .tooltip("Weir · Not tested yet")
         .menu(&menu)
         .show_menu_on_left_click(false)
