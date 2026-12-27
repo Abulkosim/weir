@@ -493,3 +493,11 @@ test('switching pages keeps keyboard focus in the popover', async ({ page }) => 
   await page.keyboard.press('Enter')
   await expect(page.getByRole('button', { name: 'Test again' })).toBeFocused()
 })
+
+test('clicking Not now returns focus to the test button', async ({ page }) => {
+  await page.goto('/?demo=1&state=metered')
+  const testAgain = page.getByRole('button', { name: 'Test again' })
+  await testAgain.click()
+  await page.getByRole('button', { name: 'Not now' }).click()
+  await expect(testAgain).toBeFocused()
+})

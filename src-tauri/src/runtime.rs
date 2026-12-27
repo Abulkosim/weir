@@ -432,13 +432,13 @@ impl Runtime {
     }
 
     /// The newest test in history, by hand or scheduled, passed or failed.
-    pub fn last_test_ms(&self) -> Option<u64> {
+    pub fn last_test_ms(&self, now_ms: u64) -> Option<u64> {
         self.history.lock().ok().and_then(|history| {
             history
                 .entries()
                 .iter()
                 .rev()
-                .find(|entry| !matches!(entry, Entry::Outage { .. }))
+                .find(|entry| entry.at_ms() <= now_ms && !matches!(entry, Entry::Outage { .. }))
                 .map(Entry::at_ms)
         })
     }
@@ -537,6 +537,22 @@ pub fn runtime(app: &AppHandle) -> Arc<Runtime> {
 mod tests {
     use super::*;
     use crate::core::network::Metered;
+
+    #[test]
+    fn future_test_does_not_hide_a_recent_test_from_the_scheduler() {
+        let directory = tempfile::tempdir().unwrap();
+        let runtime = Runtime::new(directory.path().to_owned());
+        let now = unix_ms();
+        let recent = now - 60_000;
+        for at_ms in [now + 86_400_000, recent] {
+            let (_, _, problem) = runtime.record(Entry::Failed {
+                at_ms,
+                error: TestError::Offline,
+            });
+            assert_eq!(problem, None);
+        }
+        assert_eq!(runtime.last_test_ms(now), Some(recent));
+    }
 
     #[test]
     fn metered_link_shows_the_most_a_test_uses() {
