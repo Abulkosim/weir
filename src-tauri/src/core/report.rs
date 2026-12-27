@@ -97,15 +97,23 @@ pub fn slow_hours(reports: &[&Report], hour_of: impl Fn(u64) -> u32) -> (bool, O
     if reports.len() < MIN_TESTS || covered < MIN_HOURS {
         return (false, None);
     }
+    let mut measured: Vec<_> = (0..24_u32)
+        .filter_map(|hour| {
+            median(&by_hour[hour as usize]).map(|value| (hour, value < usual * SLOW_SHARE))
+        })
+        .collect();
+    if measured.first().is_some_and(|(_, slow)| *slow) {
+        let overnight = measured.iter().rev().take_while(|(_, slow)| *slow).count();
+        measured.rotate_right(overnight);
+    }
     let mut slow: Option<SlowHours> = None;
-    let mut run: Vec<u32> = Vec::new();
-    let mut finish = |run: &mut Vec<u32>| {
-        let (Some(&first), Some(&last)) = (run.first(), run.last()) else {
-            return;
+    for run in measured.split(|(_, slow)| !slow) {
+        let (Some(&(first, _)), Some(&(last, _))) = (run.first(), run.last()) else {
+            continue;
         };
         let values: Vec<f64> = run
             .iter()
-            .flat_map(|hour| by_hour[*hour as usize].iter().copied())
+            .flat_map(|(hour, _)| by_hour[*hour as usize].iter().copied())
             .collect();
         if let Some(value) = median(&values) {
             if slow.is_none_or(|slow| value < slow.median) {
@@ -117,16 +125,7 @@ pub fn slow_hours(reports: &[&Report], hour_of: impl Fn(u64) -> u32) -> (bool, O
                 });
             }
         }
-        run.clear();
-    };
-    for hour in 0..24_u32 {
-        match median(&by_hour[hour as usize]) {
-            Some(value) if value < usual * SLOW_SHARE => run.push(hour),
-            Some(_) => finish(&mut run),
-            None => {}
-        }
     }
-    finish(&mut run);
     (true, slow)
 }
 
