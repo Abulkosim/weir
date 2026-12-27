@@ -127,6 +127,28 @@ fn slow_evening_hours_are_named() {
 }
 
 #[test]
+fn slow_hours_across_midnight_match_history() {
+    let mut entries = Vec::new();
+    for day in 1..=3 {
+        let base = NOW - NOW % (24 * HOUR) - day * 24 * HOUR;
+        for (hour, down) in [
+            (22, 120.0),
+            (23, 110.0),
+            (0, 100.0),
+            (1, 130.0),
+            (9, 300.0),
+            (12, 300.0),
+            (14, 310.0),
+            (17, 300.0),
+        ] {
+            entries.push(result(base + hour * HOUR, down));
+        }
+    }
+    let slow = summarize(&entries, &options(PLAN)).unwrap().slow.unwrap();
+    assert_eq!((slow.from, slow.to, slow.median), (22, 2, 115.0));
+}
+
+#[test]
 fn findings_say_what_was_not_watched_or_set() {
     let entries: Vec<Entry> = (1..=3)
         .map(|day| result(NOW - day * 24 * HOUR, 300.0))

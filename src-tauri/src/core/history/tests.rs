@@ -178,6 +178,39 @@ fn stored_entries_hold_no_address_or_location() {
 }
 
 #[test]
+fn failed_clear_keeps_entries_for_the_next_save() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("history.json");
+    let (mut history, _) = History::load(path.clone(), NOW);
+    history.push(result(NOW - DAY, 100.0), NOW).unwrap();
+    let temporary = path.with_extension("json.tmp");
+    std::fs::create_dir(&temporary).unwrap();
+    assert!(history.clear().is_err());
+    assert_eq!(history.entries(), read_only(&path));
+    std::fs::remove_dir(temporary).unwrap();
+    history.push(result(NOW, 200.0), NOW).unwrap();
+    assert_eq!(
+        read_only(&path),
+        [result(NOW - DAY, 100.0), result(NOW, 200.0)]
+    );
+    history.clear().unwrap();
+    assert!(history.is_empty());
+    assert!(read_only(&path).is_empty());
+}
+
+#[test]
+fn newer_file_with_an_unknown_layout_is_left_in_place() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("history.json");
+    let text = r#"{"version":99,"entries":{"tests":[]}}"#;
+    std::fs::write(&path, text).unwrap();
+    let (mut history, recovery) = History::load(path.clone(), NOW);
+    assert_eq!(recovery, Some(Recovery::Newer));
+    assert!(history.push(result(NOW, 100.0), NOW).is_err());
+    assert_eq!(std::fs::read_to_string(path).unwrap(), text);
+}
+
+#[test]
 fn newer_file_is_read_but_never_overwritten() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("history.json");

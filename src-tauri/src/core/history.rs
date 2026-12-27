@@ -159,14 +159,17 @@ impl History {
             }
             Err(_) => return (Self::empty(path, false), Some(Recovery::Unopened)),
         };
+        let newer = is_newer(&text);
         let Some((entries, skipped)) = parse(&text) else {
+            if newer {
+                return (Self::empty(path, false), Some(Recovery::Newer));
+            }
             let backup = backup_path(&path, now_ms);
             return match fs::rename(&path, &backup) {
                 Ok(()) => (Self::empty(path, true), Some(Recovery::BackedUp(backup))),
                 Err(_) => (Self::empty(path, false), Some(Recovery::Unopened)),
             };
         };
-        let newer = is_newer(&text);
         let mut history = Self {
             path,
             entries,
@@ -207,15 +210,20 @@ impl History {
     }
 
     pub fn clear(&mut self) -> io::Result<()> {
+        self.save_entries(&[])?;
         self.entries.clear();
-        self.save()
+        Ok(())
     }
 
     pub fn save(&self) -> io::Result<()> {
+        self.save_entries(&self.entries)
+    }
+
+    fn save_entries(&self, entries: &[Entry]) -> io::Result<()> {
         if !self.writable {
             return Err(io::Error::other("history file is read-only"));
         }
-        let text = to_text(&self.entries).map_err(io::Error::other)?;
+        let text = to_text(entries).map_err(io::Error::other)?;
         super::files::replace(&self.path, &text)
     }
 

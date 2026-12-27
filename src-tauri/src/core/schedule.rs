@@ -41,7 +41,7 @@ impl Scheduler {
         let slept = self
             .last_tick_ms
             .replace(now_ms)
-            .is_some_and(|last| now_ms.saturating_sub(last) > SLEEP_GAP_MS);
+            .is_some_and(|last| now_ms < last || now_ms - last > SLEEP_GAP_MS);
         let Some(interval) = schedule.interval_ms() else {
             self.suitable_since_ms = None;
             return false;
@@ -111,6 +111,13 @@ mod tests {
             ),
             [2]
         );
+    }
+
+    #[test]
+    fn settling_restarts_when_the_clock_moves_back() {
+        let mut scheduler = Scheduler::default();
+        assert!(run(&mut scheduler, Schedule::Daily, 60..62, None).is_empty());
+        assert_eq!(run(&mut scheduler, Schedule::Daily, 0..5, None), [2]);
     }
 
     #[test]

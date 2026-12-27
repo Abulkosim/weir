@@ -55,8 +55,9 @@ const scroller = ref<HTMLElement | null>(null)
 const content = ref<HTMLElement | null>(null)
 
 /** When a view change removes the focused control, move focus into the new view instead of dropping it. */
-watch([page, () => Boolean(view.value.testing), confirming], async () => {
-  if (!popover.value?.contains(document.activeElement)) return
+watch([page, () => Boolean(view.value.testing), confirming], async (_, [, , wasConfirming]) => {
+  const closedPrompt = wasConfirming && !confirming.value && document.activeElement === document.body
+  if (!closedPrompt && !popover.value?.contains(document.activeElement)) return
   await nextTick()
   if (popover.value?.contains(document.activeElement)) return
   const target = content.value?.querySelector<HTMLElement>('[data-autofocus]') ?? content.value?.querySelector<HTMLElement>('h1')
