@@ -2,6 +2,20 @@
 
 What was actually checked, newest release on top. Date, command, platform and outcome. No IP addresses, cities or Wi-Fi names.
 
+## v0.8.2
+
+**[v0.8.2 is published](https://github.com/Abulkosim/weir/releases/tag/v0.8.2)** at 2026-12-28 08:49 UTC and marked latest; `latest.json` serves 0.8.2. Published on the owner's go-ahead in chat. Tag `v0.8.2` builds `4e03509`. Bug fixes and security updates.
+
+- Pull requests, each green before merging: #93 (dependencies, Tauri 2.13 tray icon calls), #94 (history, report, schedule and focus fixes), #99 (zbus advisory recorded), #100 (release prep; replaced #79), #101 (`field-offset` moved past the yanked 0.3.6; carried the docs corrections from #92).
+- Locally on macOS before the release prep merged: types, 80 unit tests, 212 Playwright cases, 18 script tests, `check-release.mjs`, Rust fmt, Clippy, 175 Rust tests, `cargo audit`, `cargo deny`.
+- [Tag build](https://github.com/Abulkosim/weir/actions/runs/52171142078) green on every job.
+- The [updater test in the tag build](https://github.com/Abulkosim/weir/actions/runs/52171142078/job/161337497388) passed. Its archive checksum `064fbf37f12e1816e63a8ead7a5a1b12a875542262f56faa354be6faef6f6eff` matches `SHA256SUMS.txt`.
+- All eight checksummed files matched; `gh attestation verify` passed for the DMG, Mac archive, EXE, MSI, `latest.json` and `SHA256SUMS.txt`, and the SBOM attestation for the DMG. `hdiutil verify` passed on the DMG.
+- DMG SHA-256 `1612925ba4f36ac7a6814bd3e3b54a0815ffecfb3515dbc0b2789d4d00f0a0ed`.
+- Homebrew tap bumped by hand to 0.8.2 (`Casks/weir.rb`); the workflow is still switched off.
+- The tag was pushed before the `main` build of the same commit finished, and that `main` build was then cancelled to free a macOS runner. #101 had passed every check on the identical tree.
+- Not checked: no install on a real Mac or Windows PC, no `brew install` of the new cask, no accuracy lab run for this release. The owner's in-app update is pending.
+
 ## v0.8.1
 
 **[v0.8.1 is published](https://github.com/Abulkosim/weir/releases/tag/v0.8.1)** at 2026-11-22 07:00 UTC and marked latest; `latest.json` serves 0.8.1. Published on the owner's go-ahead in chat. Tag `v0.8.1` builds `192d472`. Dependency patch.
