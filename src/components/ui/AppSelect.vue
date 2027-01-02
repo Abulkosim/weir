@@ -45,6 +45,13 @@ function dismissOnEscape(event: KeyboardEvent) {
   open.value = false
 }
 
+// WebKit sends pointer events with no movement when the list scrolls under a
+// resting pointer; letting them through moves the highlight off the option
+// chosen with the keyboard.
+function ignoreRestingPointer(event: PointerEvent) {
+  if (event.pointerType === 'mouse' && event.movementX === 0 && event.movementY === 0) event.stopPropagation()
+}
+
 function restoreTriggerFocus(event: Event) {
   if (!props.disabled) return
   event.preventDefault()
@@ -73,7 +80,7 @@ watch(open, (isOpen, _wasOpen, onCleanup) => {
   <SelectRoot v-model:open="open" :model-value="modelValue" :disabled="disabled" @update:model-value="updateValue">
     <SelectTrigger :ref="setTrigger" :id="id" :aria-label="label" v-bind="$attrs" class="app-select-trigger">
       <span class="app-select-value"><SelectValue :placeholder="placeholder" /></span>
-      <SelectIcon class="app-select-icon"><AppIcon name="chevron" :size="14" /></SelectIcon>
+      <SelectIcon class="app-select-icon"><AppIcon name="updown" :size="13" /></SelectIcon>
     </SelectTrigger>
     <SelectPortal to="body">
       <SelectContent
@@ -84,6 +91,8 @@ watch(open, (isOpen, _wasOpen, onCleanup) => {
         :collision-padding="12"
         @escape-key-down="dismissOnEscape"
         @close-auto-focus="restoreTriggerFocus"
+        @pointermove.capture="ignoreRestingPointer"
+        @pointerleave.capture="ignoreRestingPointer"
       >
         <SelectViewport class="app-select-viewport">
           <SelectItem v-for="option in options" :key="option.value" :value="option.value" :text-value="option.label" class="app-select-item">
@@ -91,7 +100,7 @@ watch(open, (isOpen, _wasOpen, onCleanup) => {
               <SelectItemText>{{ option.label }}</SelectItemText>
               <span v-if="option.description" class="app-select-description">{{ option.description }}</span>
             </span>
-            <SelectItemIndicator class="app-select-indicator"><AppIcon name="tick" :size="14" /></SelectItemIndicator>
+            <SelectItemIndicator class="app-select-indicator"><AppIcon name="check" :size="14" /></SelectItemIndicator>
           </SelectItem>
         </SelectViewport>
       </SelectContent>

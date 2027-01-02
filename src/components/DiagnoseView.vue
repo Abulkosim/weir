@@ -1,66 +1,67 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon, { type IconName } from './AppIcon.vue'
+import AppIcon from './AppIcon.vue'
+import AppTooltip from './ui/AppTooltip.vue'
+import PopoverView from './PopoverView.vue'
 import { relativeAge } from '../lib/format'
 import type { Diagnosis } from '../lib/model'
 
 const props = defineProps<{ diagnosis: Diagnosis | null; checking: boolean; now: number }>()
 defineEmits<{ back: []; check: [] }>()
 
-const icons: Record<Diagnosis['steps'][number]['key'], IconName> = { wifi: 'wifi', router: 'router', dns: 'dns', internet: 'globe' }
+const icons = { wifi: 'wifi', router: 'router', dns: 'dns', internet: 'globe' } as const
 const placeholder: { key: keyof typeof icons; label: string }[] = [
   { key: 'wifi', label: 'Wi-Fi' },
   { key: 'router', label: 'Router' },
   { key: 'dns', label: 'DNS' },
   { key: 'internet', label: 'Internet' },
 ]
-const tone = computed(() => props.diagnosis?.status === 'bad' ? 'bad' : props.diagnosis?.status === 'fair' ? 'fair' : 'good')
+const tone = computed(() => props.diagnosis?.status === 'bad' ? 'dot-danger' : props.diagnosis?.status === 'fair' ? 'dot-warning' : 'dot-accent')
+const stepTone = { good: 'dot-accent', fair: 'dot-warning', bad: 'dot-danger', skipped: 'dot-hollow' } as const
 const statusWord = { good: 'Good', fair: 'Slow', bad: 'Problem', skipped: 'Not checked' } as const
 </script>
 
 <template>
-  <div class="view diagnose-view">
-    <header class="page-header">
-      <button class="icon-button" aria-label="Back" @click="$emit('back')"><AppIcon name="back" :size="17"/></button>
-      <h1>Connection</h1>
-      <span v-if="diagnosis && !checking" class="settings-autosave num">Checked {{ relativeAge(diagnosis.checkedAtMs, now) }}</span>
-    </header>
+  <PopoverView>
+    <template #header>
+      <AppTooltip text="Back" :keys="['Esc']"><button class="icon-button" aria-label="Back" @click="$emit('back')"><AppIcon name="back" :size="16"/></button></AppTooltip>
+      <h1 class="popover-title">Connection</h1>
+      <span class="spacer"/>
+      <span v-if="diagnosis && !checking" class="header-note">Checked {{ relativeAge(diagnosis.checkedAtMs, now) }}</span>
+    </template>
 
-    <section v-if="checking" class="card diagnose-card" aria-busy="true">
-      <p class="diagnose-headline checking" role="status"><span class="dot pulsing"/>Checking your connection</p>
-      <ul class="check-steps">
-        <li v-for="item in placeholder" :key="item.key" class="check-step pending">
-          <span class="check-icon"><AppIcon :name="icons[item.key]" :size="16"/></span>
-          <span class="check-label">{{ item.label }}</span>
-          <span class="check-bar"/>
+    <template v-if="checking">
+      <p class="check-headline" role="status"><span class="dot dot-accent dot-pulse"/><span>Checking your connection</span></p>
+      <ul class="group check-steps" aria-busy="true">
+        <li v-for="item in placeholder" :key="item.key" class="row check-step is-pending">
+          <span class="row-icon" aria-hidden="true"><AppIcon :name="icons[item.key]" :size="15"/></span>
+          <p class="row-copy row-title">{{ item.label }}</p>
+          <span class="skeleton check-skeleton"/>
         </li>
       </ul>
-    </section>
+    </template>
 
-    <section v-else-if="diagnosis" class="card diagnose-card">
-      <p class="diagnose-headline" :class="`tone-${tone}`" role="status">
-        <AppIcon :name="tone === 'good' ? 'check' : 'alert'" :size="17"/>
-        <span>{{ diagnosis.headline }}</span>
-      </p>
-      <ul class="check-steps">
-        <li v-for="item in diagnosis.steps" :key="item.key" class="check-step" :class="`status-${item.status}`">
-          <span class="check-icon"><AppIcon :name="icons[item.key]" :size="16"/></span>
-          <span class="check-label">{{ item.label }}</span>
-          <span class="check-text num">{{ item.text }}</span>
-          <span class="check-mark" role="img" :aria-label="statusWord[item.status]"/>
+    <template v-else-if="diagnosis">
+      <p class="check-headline" role="status"><span class="dot" :class="tone"/><span>{{ diagnosis.headline }}</span></p>
+      <ul class="group check-steps">
+        <li v-for="item in diagnosis.steps" :key="item.key" class="row check-step" :class="`is-${item.status}`">
+          <span class="row-icon" aria-hidden="true"><AppIcon :name="icons[item.key]" :size="15"/></span>
+          <p class="row-copy row-title">{{ item.label }}</p>
+          <span class="check-text">{{ item.text }}</span>
+          <span class="dot" :class="stepTone[item.status]" role="img" :aria-label="statusWord[item.status]"/>
         </li>
       </ul>
-    </section>
+    </template>
 
-    <section v-else class="card never">
-      <span class="never-mark" aria-hidden="true"><AppIcon name="pulse" :size="20"/></span>
-      <h1>Is it you or the internet?</h1>
+    <section v-else class="empty never">
+      <span class="empty-glyph" aria-hidden="true"><AppIcon name="pulse" :size="20"/></span>
+      <h2>Is it you or the internet?</h2>
       <p>Checks your Wi-Fi, your router, your DNS server and Cloudflare, one after another. Takes a few seconds.</p>
     </section>
 
-    <footer class="foot">
-      <span class="note">Uses about 10 kB. No speed test.</span>
-      <button class="button button-primary" :disabled="checking" @click="$emit('check')"><AppIcon name="pulse" :size="14"/>{{ diagnosis ? 'Check again' : 'Check' }}</button>
-    </footer>
-  </div>
+    <template #footer>
+      <span class="status note"><span class="note-text">Uses about 10 kB. No speed test.</span></span>
+      <button class="button button-primary" :disabled="checking" @click="$emit('check')">{{ diagnosis ? 'Check again' : 'Check' }}</button>
+    </template>
+  </PopoverView>
 </template>

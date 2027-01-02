@@ -1,0 +1,257 @@
+html,body,#app {
+  width: 100%;
+  min-width: 280px;
+  min-height: 100%;
+}
+
+/* Browser preview: the popover on a neutral stage, sized as the native window sizes it. */
+.preview-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100dvh;
+  padding: 32px 20px 56px;
+  background: var(--stage);
+}
+.preview-ribbon {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  left: 0;
+  color: var(--tertiary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-align: center;
+}
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  width: 380px;
+  max-width: 100%;
+  padding-top: 8px;
+}
+.popover {
+  max-height: 592px;
+}
+.popover-arrow {
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  border-radius: 2px 0 0;
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+
+/* Embedded in the landing page: no stage, the page supplies the backdrop. */
+.embed-stage {
+  min-height: 0;
+  padding: 0 14px 26px;
+  background: transparent;
+}
+.embed-stage .app-shell {
+  width: 100%;
+}
+.embed-stage .popover {
+  box-shadow: var(--shadow-raised);
+}
+.embed-stage .preview-ribbon {
+  display: none;
+}
+
+/* Desktop: the window is the popover. It casts the shadow, so the surface keeps only a hairline. */
+.desktop-stage {
+  display: block;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.desktop-stage .app-shell {
+  width: 100%;
+  padding: 14px 6px 6px;
+}
+.desktop-stage .popover {
+  max-height: calc(100dvh - 20px);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.desktop-stage .popover-arrow {
+  top: 9px;
+}
+.desktop-stage .preview-ribbon {
+  display: none;
+}
+:root[data-platform=windows] .desktop-stage .app-shell {
+  padding: 6px;
+}
+:root[data-platform=windows] .desktop-stage .popover {
+  max-height: calc(100dvh - 12px);
+}
+:root[data-platform=windows] .popover {
+  border-radius: var(--radius-md);
+}
+:root[data-platform=windows] .popover-arrow {
+  display: none;
+}
+
+/* A view: a fixed header, a body that scrolls, a fixed footer with the one action. */
+.view-header {
+  flex: none;
+  gap: var(--space-1);
+}
+.view-header > .icon-button:first-child {
+  margin-left: -6px;
+}
+.view-header > .button {
+  margin-right: 2px;
+}
+.view-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.view-scroll:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-md);
+}
+.view-footer {
+  flex: none;
+  min-height: 48px;
+  padding-right: var(--gutter);
+}
+.view-notice > svg {
+  margin-top: 2px;
+}
+.header-note {
+  padding-right: var(--space-1);
+  color: var(--tertiary);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.where {
+  flex: 1;
+  min-width: 0;
+  color: var(--secondary);
+  font-size: var(--text-sm);
+}
+.where > svg {
+  color: var(--tertiary);
+}
+.where-text,
+.note-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta-actions {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+.settings-button {
+  position: relative;
+}
+.settings-button .update-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--surface);
+}
+.note {
+  flex: 1;
+}
+.note.is-warning {
+  color: var(--warning);
+}
+
+/* Toast */
+.toast-region {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 48px;
+  left: var(--gutter);
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.toast-region > .toast {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.toast-enter-active,
+.toast-leave-active {
+  transition: opacity var(--normal) var(--ease),transform var(--normal) var(--ease-out);
+}
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+/* Dialogs */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: color-mix(in srgb,var(--surface) 64%,transparent);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.confirm-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 340px;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  box-shadow: var(--shadow-raised);
+}
+.confirm-dialog h2 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+}
+.confirm-dialog > p {
+  color: var(--secondary);
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.gallery {
+  padding-top: var(--gutter);
+  overflow-y: auto;
+}
+.gallery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-1) var(--space-1);
+}
+
+@media (max-width: 400px) {
+  .preview-stage:not(.desktop-stage):not(.embed-stage) {
+    padding: 0 6px 40px;
+  }
+}

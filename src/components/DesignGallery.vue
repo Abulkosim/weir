@@ -10,57 +10,43 @@ const themes = [{ value: 'system', label: 'System' }, { value: 'light', label: '
 </script>
 
 <template>
-  <div class="gallery">
-    <section class="gallery-card">
-      <p class="gallery-label">Numbers</p>
-      <p class="gallery-hero num">312<span>Mbps</span></p>
-      <p class="gallery-stat num">41<span>Mbps</span> · 14<span>ms</span></p>
-      <p class="gallery-copy">Latency 14 ms · 62 ms under load</p>
-      <p class="gallery-meta">Tested 12 min ago · Cloudflare, Frankfurt</p>
+  <div class="popover-body gallery">
+    <section class="section">
+      <div class="section-head"><h2 class="section-label">Numbers</h2></div>
+      <div class="speed">
+        <p class="speed-label">Download</p>
+        <p class="speed-value"><span class="speed-number">312</span><span class="speed-unit">Mbps</span></p>
+        <div class="plan-share"><div class="meter"><span style="width: 62%"/></div><p class="speed-hint">62% of your 500 Mbps plan</p></div>
+      </div>
+      <div class="group">
+        <div class="row metric"><span class="row-icon"><AppIcon name="upload" :size="15"/></span><div class="row-copy"><p class="row-title">Upload</p><p class="row-hint">82% of 50 Mbps plan</p></div><p class="metric-value">41<small>Mbps</small></p></div>
+        <div class="row metric"><span class="row-icon"><AppIcon name="pulse" :size="15"/></span><div class="row-copy"><p class="row-title">Latency</p><p class="row-hint">62 ms under load</p></div><p class="metric-value">14<small>ms</small></p></div>
+      </div>
     </section>
-    <section class="gallery-card">
-      <p class="gallery-label">Verdicts</p>
-      <p class="pill pill-good"><AppIcon name="check" :size="15"/>Good for 4K video and calls</p>
-      <p class="pill pill-warning"><AppIcon name="alert" :size="15"/>Calls may stutter: latency jumps to 180 ms under load</p>
-      <p class="pill pill-danger"><AppIcon name="offline" :size="15"/>No internet since 14:02</p>
+    <section class="section">
+      <div class="section-head"><h2 class="section-label">States</h2></div>
+      <div class="group">
+        <div class="row"><span class="dot dot-accent"/><span class="row-copy">Good for 4K video and calls</span></div>
+        <div class="row"><span class="dot dot-warning"/><span class="row-copy">Calls may stutter: latency jumps to 180 ms under load</span></div>
+        <div class="row"><span class="dot dot-danger"/><span class="row-copy">No internet since 14:02</span></div>
+      </div>
+      <p class="banner"><AppIcon name="alert" :size="14"/><span>You’re on a hotspot. A test uses up to 1 GB.</span></p>
+      <p class="banner banner-danger"><AppIcon name="offline" :size="14"/><span>No internet since 14:02</span></p>
     </section>
-    <section class="gallery-card">
-      <p class="gallery-label">Controls</p>
+    <section class="section">
+      <div class="section-head"><h2 class="section-label">Controls</h2></div>
       <div class="gallery-row">
-        <button class="button button-primary"><AppIcon name="play" :size="14"/>Test</button>
+        <button class="button button-primary">Test</button>
         <button class="button">Cancel</button>
         <button class="button button-small">Export CSV</button>
         <button class="icon-button" aria-label="History"><AppIcon name="history" :size="16"/></button>
-        <button class="icon-button" aria-label="Settings"><AppIcon name="settings" :size="17"/></button>
+        <button class="icon-button" aria-label="Settings"><AppIcon name="settings" :size="16"/></button>
+        <button class="text-button"><AppIcon name="copy" :size="13"/>Copy summary</button>
       </div>
-      <div class="gallery-row gallery-between">
-        <label for="gallery-switch">Launch at login</label>
-        <AppSwitch id="gallery-switch" v-model="enabled"/>
+      <div class="group">
+        <div class="row"><div class="row-copy"><label class="row-title" for="gallery-switch">Launch at login</label></div><AppSwitch id="gallery-switch" v-model="enabled"/></div>
+        <div class="row"><div class="row-copy"><p id="gallery-theme" class="row-title">Theme</p></div><AppSelect v-model="theme" :options="themes" aria-labelledby="gallery-theme"/></div>
       </div>
-      <div class="gallery-row gallery-between">
-        <span>Appearance</span>
-        <AppSelect v-model="theme" :options="themes" label="Appearance"/>
-      </div>
-      <button class="text-button"><AppIcon name="export" :size="14"/>Export history</button>
     </section>
   </div>
 </template>
-
-<style scoped>
-.gallery { display: grid; gap: 10px; padding: 14px; }
-.gallery-card { background: var(--card); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
-.gallery-card p { margin: 0; }
-.gallery-label { font-size: 12px; color: var(--tertiary); font-weight: 500; }
-.gallery-hero { font-size: 64px; font-weight: 600; letter-spacing: -.045em; line-height: 1; }
-.gallery-hero span, .gallery-stat span { font-size: 14px; letter-spacing: 0; font-weight: 500; color: var(--secondary); margin-left: 4px; }
-.gallery-stat { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
-.gallery-copy { color: var(--secondary); font-variant-numeric: tabular-nums; }
-.gallery-meta { font-size: 12.5px; color: var(--tertiary); font-variant-numeric: tabular-nums; }
-.gallery-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.gallery-between { justify-content: space-between; }
-.pill { display: flex; align-items: center; gap: 8px; border-radius: 8px; padding: 9px 11px; font-size: 13px; font-weight: 500; }
-.pill svg { flex: none; }
-.pill-good { background: var(--accent-soft); color: var(--accent-ink); }
-.pill-warning { background: var(--warning-soft); color: var(--warning); }
-.pill-danger { background: var(--danger-soft); color: var(--danger); }
-</style>

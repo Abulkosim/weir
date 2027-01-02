@@ -1,0 +1,287 @@
+/* The measured speed: the one value the popover opens on. */
+.speed {
+  display: flex;
+  flex-direction: column;
+  padding: 2px var(--space-1) var(--space-1);
+}
+.speed-label {
+  color: var(--secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.speed-value {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.speed-number {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -.03em;
+  line-height: 1.25;
+}
+.speed-unit {
+  color: var(--secondary);
+  font-weight: var(--weight-medium);
+}
+.plan-share {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.speed-hint {
+  color: var(--tertiary);
+  font-size: var(--text-sm);
+}
+.speed-hint.is-warning,
+.row-hint.is-warning {
+  color: var(--warning);
+}
+.plan-share + .speed-hint,
+.speed-value + .speed-hint {
+  margin-top: var(--space-1);
+}
+
+/* Upload and latency: a value at the end of its row. */
+.metric {
+  min-height: 48px;
+}
+.metric-value {
+  flex: none;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  text-align: right;
+}
+.metric-value > small,
+.stat-value > small {
+  margin-left: 3px;
+  color: var(--secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-normal);
+}
+.metric-value.is-empty {
+  color: var(--tertiary);
+  font-weight: var(--weight-regular);
+}
+
+/* What the numbers mean: one sentence that opens into its reasons. */
+.verdict-toggle {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  text-align: left;
+  transition: background-color var(--fast);
+}
+.verdict-toggle:hover {
+  background: var(--hover);
+}
+.verdict-toggle[aria-expanded=true] {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.verdict-toggle > .dot {
+  margin: 0 3px;
+}
+.verdict-text {
+  font-weight: var(--weight-medium);
+}
+.verdict-chevron {
+  color: var(--tertiary);
+  transition: transform var(--normal) var(--ease);
+}
+.verdict-toggle[aria-expanded=true] > .verdict-chevron {
+  transform: rotate(180deg);
+}
+.meaning-lines {
+  padding: 6px 0;
+}
+.meaning-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  padding: 2px 12px;
+  font-size: var(--text-sm);
+}
+.meaning-topic {
+  flex: none;
+  width: 72px;
+  color: var(--tertiary);
+}
+.meaning-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--secondary);
+}
+.meaning-line > .dot {
+  margin-right: 3px;
+}
+.meaning-copy {
+  margin-right: -6px;
+}
+
+/* Empty and failed */
+.never,
+.failure {
+  padding: 20px 16px 16px;
+}
+.failure > .empty-glyph {
+  color: var(--danger);
+}
+.failure-check {
+  margin-top: var(--space-1);
+}
+.previous {
+  margin-top: var(--space-2);
+  color: var(--tertiary);
+  font-size: var(--text-sm);
+}
+.failure > .previous {
+  color: var(--tertiary);
+}
+
+/* Offline */
+.offline {
+  align-items: center;
+}
+.offline-text {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--weight-medium);
+}
+.offline > .text-button {
+  margin: -3px -4px -3px 0;
+  color: inherit;
+}
+.offline > .text-button:hover {
+  background: color-mix(in srgb,var(--danger-fill) 18%,transparent);
+  color: inherit;
+}
+
+/* Metered: the footer asks before it spends the data. */
+.confirm {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 6px 10px 0;
+}
+.confirm-title {
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+.confirm-detail {
+  color: var(--warning);
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Running test */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 6px;
+  margin-bottom: var(--space-3);
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--tertiary);
+  font-size: var(--text-sm);
+  transition: color var(--normal);
+}
+.step.is-done {
+  color: var(--secondary);
+}
+.step.is-on {
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+.step > .meter {
+  height: 3px;
+}
+.step > .meter > span {
+  transition: width var(--fast) linear;
+}
+.chart {
+  position: relative;
+  height: 56px;
+  margin-top: var(--space-2);
+}
+.live-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.live-base {
+  stroke: var(--line);
+}
+.live-area {
+  fill: color-mix(in srgb,var(--ink) 6%,transparent);
+}
+.live-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.live-head {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent);
+  transition: left var(--fast) linear,top var(--fast) linear;
+}
+
+/* Connection check */
+.check-headline {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 2px var(--space-1) var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.35;
+}
+/* Sentences and the Wi-Fi label: tabular figures widen the hyphen. */
+.check-headline,
+.check-step .row-title {
+  font-variant-numeric: normal;
+}
+.check-headline > .dot {
+  position: relative;
+  top: -2px;
+}
+.check-text {
+  flex: none;
+  color: var(--secondary);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+.check-step.is-bad > .check-text {
+  color: var(--danger);
+}
+.check-step.is-fair > .check-text {
+  color: var(--warning);
+}
+.check-step > .dot {
+  margin: 0 3px 0 2px;
+}
+.check-skeleton {
+  display: block;
+  width: 84px;
+  height: 8px;
+}

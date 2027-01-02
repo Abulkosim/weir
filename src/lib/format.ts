@@ -97,6 +97,11 @@ export function shortcut(key: string): string {
   return isWindows ? `Ctrl+${key}` : `⌘${key}`
 }
 
+/** The same shortcut as separate keys, for key caps. */
+export function shortcutKeys(key: string): string[] {
+  return [isWindows ? 'Ctrl' : '⌘', key]
+}
+
 /** Plain-text result for a chat with an internet provider or a note. */
 export function summaryText(report: Report, meaning: Meaning | null, plan: PlanComparison | null = null): string {
   const when = new Date(report.startedAtMs).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
