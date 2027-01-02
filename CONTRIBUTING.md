@@ -98,7 +98,8 @@ src-tauri/fixtures/    throughput sample fixtures
 src-tauri/fuzz/        fuzz targets and seed inputs
 src/
   App.vue, components/ popover, testing, history, settings
-  design/, styles.css  tokens and controls
+  design/             shared design system (docs/design.md)
+  styles/             Weir's own styling
   lib/                 state, formatting, demo data
 tests/unit/, tests/e2e/
 ```
@@ -108,7 +109,7 @@ tests/unit/, tests/e2e/
 - [Conventional Commits](https://www.conventionalcommits.org) with a body: `type(scope): summary`, imperative and lowercase, then a body that says what changed and why. For example `feat(history): export history as CSV`. No trailers.
 - Keep pull requests focused. Fill in the template checklist.
 - User-facing changes add a short bullet to the next `changelogs/vX.Y.Z.md`.
-- UI changes include light and dark screenshots from the preview, with sample data.
+- UI changes include light and dark screenshots from the preview, with sample data. `node scripts/screenshots.mjs` retakes the README images.
 - Copy is short and plain, with units: "Download 312 Mbps", "Uses about 250 MB". No slogans or exclamation marks.
 
 ## Releases
