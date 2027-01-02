@@ -9,6 +9,7 @@ Written 2026-10-23 from [research.md](research.md), [method.md](method.md) and t
 - Background monitoring: **off** in v0.1. Full tests are manual. The OS network-path monitor (no traffic) is still used for offline and metered state.
 - Tray: **health ring**. Fills while testing; at rest shows the last result's health, dims when stale, breaks when offline. Speed text beside it on mac, off by default.
 - Look: Margin's structure and quality bar, new palette: **Tide** (cool slate neutrals, teal accent, Geist).
+- 2027-01-02: the design system shared with Margin and Wick ([design.md](design.md)) replaces Tide.
 - Repo public from day one.
 - History: every test, kept 1 year, CSV export in v0.1. PDF provider report later.
 - Commits: Conventional Commits with a body. No trailers, no AI attribution. Author `abulkosim <abulkasimkattaev@gmail.com>`.
@@ -236,6 +237,19 @@ Pull requests #52–#64.
 - [ ] 👤 **B.2 Real outages on the owner's Mac and a Windows VM.** The 👤 checks listed under B.1.
 - [x] **R.1 Release v0.8.0.** **Verify:** the release flow in [releasing.md](releasing.md).
   Published 2026-11-21 on the owner's go-ahead; see [verification.md](verification.md). The lab failed twice on the version-only release PR, each time on different checks just past their limits; #71 retests a failing link once, and the release PR then passed with no retests.
+
+## One design system (v0.9.0) ⛳
+
+Weir moves to the design system Margin and Wick share ([design.md](design.md)). Tide (teal, Geist) is retired.
+
+- [x] **D.1 Port the shared system.** `src/design/*`, `AppIcon`, `AppSelect`, `AppSwitch`, `AppTooltip` and `docs/design.md` are the same files as in Margin and Wick; Weir's icons join the shared set; Inter replaces Geist; Weir's own styling moves to `src/styles/`.
+  Verify: `tests/unit/design.test.ts` passes and `src/design/CHECKSUM` is the same in all three repositories; the contrast test reads the shared tokens.
+- [x] **D.2 Rebuild every screen.** Result, testing, connection check, History, Settings, metered confirmation, failed, offline, never tested and the design gallery on shared headers, groups of rows, status dots, banners and one primary button per view. Copy and behaviour unchanged except tooltips, which show shortcuts as keys.
+  Verify: every demo state looked at in light and dark; browser tests and axe on every view in both themes.
+- [x] **D.3 Tray, report, images, site.** Windows tray colours and the PDF report use the shared green, amber and red; `scripts/screenshots.mjs` retakes the README images in both themes; the landing page follows the shared look.
+  Verify: tray contrast test and contact sheet; README and site looked at in light and dark.
+- [ ] **R.2 Release v0.9.0.** **Verify:** the release flow in [releasing.md](releasing.md).
+- [ ] 👤 **D.4 Look at it on the Mac and a Windows VM.** Vibrancy and Mica behind the new surfaces, the popover at 125/150/200 %, the coloured tray icon on light and dark taskbars.
 
 ## Phase 5 — Later
 
