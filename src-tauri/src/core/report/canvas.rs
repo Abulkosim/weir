@@ -32,14 +32,14 @@ const fn hex(value: u32) -> Rgb {
     ]
 }
 
-pub const INK: Rgb = hex(0x0e1b22);
-pub const SECONDARY: Rgb = hex(0x4b5d66);
-pub const TERTIARY: Rgb = hex(0x82939b);
-pub const LINE: Rgb = hex(0xe2eaed);
-pub const SOFT: Rgb = hex(0xf1f5f6);
-pub const ACCENT: Rgb = hex(0x0a8f88);
-pub const WARNING: Rgb = hex(0xa8650f);
-pub const DANGER: Rgb = hex(0xc0392b);
+pub const INK: Rgb = hex(0x16171b);
+pub const SECONDARY: Rgb = hex(0x54565e);
+pub const TERTIARY: Rgb = hex(0x7d7f87);
+pub const LINE: Rgb = hex(0xe4e4e8);
+pub const SOFT: Rgb = hex(0xf6f6f7);
+pub const ACCENT: Rgb = hex(0x2c8a5b);
+pub const WARNING: Rgb = hex(0x96560c);
+pub const DANGER: Rgb = hex(0xb5382d);
 
 /// Helvetica and Helvetica-Bold advance widths for ASCII 32–126, per 1000 units (Adobe AFM).
 const REGULAR: [u16; 95] = [
