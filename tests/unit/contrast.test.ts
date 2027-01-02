@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
-const css = readFileSync(new URL('../../src/styles.css', import.meta.url), 'utf8')
+const css = readFileSync(new URL('../../src/design/tokens.css', import.meta.url), 'utf8')
 
 function tokens(selector: string): Record<string, string> {
   const start = css.indexOf(`${selector} {`)
@@ -30,8 +30,8 @@ function contrast(a: string, b: string): number {
   return (high! + 0.05) / (low! + 0.05)
 }
 
-const light = tokens(':root')
-const themes = { light, dark: { ...light, ...tokens(':root[data-theme=dark]') } }
+const light = tokens('[data-theme=light]')
+const themes = { light, dark: { ...light, ...tokens('[data-theme=dark]') } }
 
 for (const [name, theme] of Object.entries(themes)) {
   test(`${name} text tokens meet WCAG AA on surface and card`, () => {

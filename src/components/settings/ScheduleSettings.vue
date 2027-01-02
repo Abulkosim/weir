@@ -17,12 +17,14 @@ function choose(value: string): void {
 </script>
 
 <template>
-  <section class="settings-section">
-    <h2>Scheduled tests</h2>
-    <div class="setting-row">
-      <div><span id="schedule-label" class="setting-label">Test automatically</span><p>Never on a hotspot, a metered connection or in {{ powerSaving }}.</p></div>
-      <AppSelect :model-value="schedule" :options="scheduleOptions" aria-labelledby="schedule-label" @update:model-value="choose"/>
+  <section class="section">
+    <div class="section-head"><h2 class="section-label">Scheduled tests</h2></div>
+    <div class="group">
+      <div class="row settings-row">
+        <div class="row-copy"><p id="schedule-label" class="row-title">Test automatically</p><p class="row-hint">Never on a hotspot, a metered connection or in {{ powerSaving }}.</p></div>
+        <AppSelect :model-value="schedule" :options="scheduleOptions" aria-labelledby="schedule-label" @update:model-value="choose"/>
+      </div>
     </div>
-    <p v-if="status" class="settings-note num" role="status">{{ status }}</p>
+    <p v-if="status" class="settings-caption" role="status">{{ status }}</p>
   </section>
 </template>

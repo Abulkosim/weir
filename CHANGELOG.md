@@ -2,6 +2,7 @@
 
 | Version | Date (UTC) | Changes |
 | --- | --- | --- |
+| [v0.9.0](changelogs/v0.9.0.md) | 2027-01-02 | New look on the design system shared with Margin and Wick. |
 | [v0.8.2](changelogs/v0.8.2.md) | 2026-12-28 | Safer History, overnight slow hours in reports, scheduled test fixes and a security update. |
 | [v0.8.1](changelogs/v0.8.1.md) | 2026-11-22 | Library updates. |
 | [v0.8.0](changelogs/v0.8.0.md) | 2026-11-21 | Where outages broke, more accurate uploads, up to 1 GB per test. |

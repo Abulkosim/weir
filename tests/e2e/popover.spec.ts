@@ -254,7 +254,7 @@ test('history shows download by hour of day', async ({ page }) => {
   await page.goto('/?demo=1&page=history')
   await expect(page.getByText('Download by hour of day')).toBeVisible()
   await expect(page.locator('.hour-bar')).toHaveCount(24)
-  await expect(page.locator('.hours-card .sub')).toContainText(/Slowest around|No hour stands out/)
+  await expect(page.locator('.hours-note')).toContainText(/Slowest around|No hour stands out/)
 })
 
 test('history sums up this month with outage time', async ({ page }) => {
@@ -353,7 +353,7 @@ test('history shows the median against the plan', async ({ page }) => {
 
 test('the global shortcut is recorded, rejected without a modifier, and removed', async ({ page }) => {
   await page.goto('/?demo=1&page=settings')
-  const field = page.getByRole('button', { name: /^Shortcut (⌃⌥W|Ctrl\+Alt\+W)$/ })
+  const field = page.getByRole('button', { name: /^Shortcut (⌃ ?⌥ ?W|Ctrl ?\+ ?Alt ?\+ ?W)$/ })
   await expect(field).toBeVisible()
   await expect(field).toHaveText(/⌃⌥W|Ctrl\+Alt\+W/)
   await field.click()
@@ -404,7 +404,7 @@ test('copy summary puts the result on the clipboard', async ({ page, context, br
 test('icon buttons explain themselves with their shortcut', async ({ page }) => {
   await page.goto('/?demo=1&state=result')
   await page.getByRole('button', { name: 'Check connection' }).hover()
-  await expect(page.getByRole('tooltip')).toHaveText(/Check connection \((⌘|Ctrl\+)K\)/)
+  await expect(page.getByRole('tooltip')).toHaveText(/^Check connection(⌘|Ctrl)K$/)
 })
 
 test('a simulated run goes from Test to a settled result', async ({ page }) => {

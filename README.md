@@ -10,8 +10,8 @@
 [Download](https://github.com/Abulkosim/weir/releases/latest) · [Install](#install) · [How it measures](docs/method.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 <p>
-  <img src="docs/images/overview-light.png" alt="Weir popover with sample results: 312 Mbps down, 41 up, 14 ms latency, Good for 4K video and calls" width="300" />
-  <img src="docs/images/testing-dark.png" alt="Weir measuring download, with a live line of the rate" width="300" />
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png" /><img src="docs/images/overview-light.png" alt="Weir popover with sample results: 312 Mbps down, 41 up, 14 ms latency, Good for 4K video and calls" width="300" /></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/testing-dark.png" /><img src="docs/images/testing-light.png" alt="Weir measuring download, with a live line of the rate" width="300" /></picture>
 </p>
 
 Interface preview with sample data.
@@ -41,9 +41,9 @@ Builds are not signed with an Apple Developer ID or a Windows publisher certific
 ## What it shows
 
 <p>
-  <img src="docs/images/meaning-light.png" alt="Verdict expanded into video, calls, games and under-load lines" width="300" />
-  <img src="docs/images/check-light.png" alt="Connection check: Wi-Fi and router fine, DNS and Cloudflare failing, with the sentence Your Wi-Fi is fine. The problem is past your router." width="300" />
-  <img src="docs/images/history-light.png" alt="History with this month's download, upload, latency and outage time, the recent median, download by hour of day" width="300" />
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/meaning-dark.png" /><img src="docs/images/meaning-light.png" alt="Verdict expanded into video, calls, games and under-load lines" width="300" /></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/check-dark.png" /><img src="docs/images/check-light.png" alt="Connection check: Wi-Fi and router fine, DNS and Cloudflare failing, with the sentence Your Wi-Fi is fine. The problem is past your router." width="300" /></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/history-dark.png" /><img src="docs/images/history-light.png" alt="History with this month's download, upload, latency and outage time, the recent median, download by hour of day" width="300" /></picture>
 </p>
 
 - **Result.** Download in large type; upload; idle latency and latency under load; the server, for example "Tested 12 min ago · Cloudflare, Frankfurt".

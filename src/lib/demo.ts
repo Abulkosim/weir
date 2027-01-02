@@ -158,7 +158,7 @@ export function demoHistory(now: number, state: string | null = null): Entry[] {
 }
 
 export function createDemoUpdateState(scenario: string | null): UpdateState {
-  return scenario === 'update-available' ? { kind: 'available', version: '0.9.0' } : { kind: 'idle' }
+  return scenario === 'update-available' ? { kind: 'available', version: '0.10.0' } : { kind: 'idle' }
 }
 
 type Step = Diagnosis['steps'][number]

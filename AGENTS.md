@@ -4,7 +4,7 @@ You are building this from zero, as its owner-engineer. This file is the whole c
 
 The owner already shipped **Margin** (github.com/Abulkosim/margin), a Tauri tray app that shows Claude/Codex usage. They love how it looks, reads and ships. This app is Margin's sibling: same styling, same tone, same taste, same changelog and release discipline. Separate project, separate repo.
 
-Clone Margin read-only for reference: `git clone https://github.com/Abulkosim/margin ~/Documents/margin-ref`. Read `src/styles.css`, `src/design/controls.css`, `src/components/ui/*`, `docs/releasing.md`, `docs/verification.md`, `docs/plan.md`, `changelogs/`, `CHANGELOG.md`, `.github/workflows/`, `scripts/`, `README.md`, `site/`. Copy patterns and files freely. Never push to Margin.
+Clone Margin read-only for reference: `git clone https://github.com/Abulkosim/margin ~/Documents/margin-ref`. Read `docs/design.md`, `src/design/*`, `src/components/ui/*`, `docs/releasing.md`, `docs/verification.md`, `docs/plan.md`, `changelogs/`, `CHANGELOG.md`, `.github/workflows/`, `scripts/`, `README.md`, `site/`. Copy patterns and files freely. Never push to Margin.
 
 ## What and why
 
@@ -56,21 +56,23 @@ Decide everything else yourself. Don't ask the owner to pick between things you 
 
 Propose 3: short, memorable, one word, not "-ify", not "SpeedX", not a fast.com or Speedtest lookalike. Check GitHub, Homebrew casks, winget and app stores for collisions. Pick one unless the owner objects.
 
-## Design: same family as Margin
+## Design: one system with Margin and Wick
 
-Margin's look is the spec. Port it, don't reinvent it. Use the tokens in Margin's `src/styles.css` verbatim (light and dark), unless the owner picks a new accent.
+Weir, Margin and Wick share one design system. [docs/design.md](docs/design.md) is the specification; the files it lists are identical in all three repositories and pinned by `tests/unit/design.test.ts`. Change the system in all three repositories or not at all. Weir's own styling lives in `src/styles/` and never redefines a token or a shared class.
 
-- Inter, 14px base, tight hierarchy, `font-variant-numeric: tabular-nums` on every number. Speeds count up smoothly to their value during a test, then settle.
-- One accent. No borders where spacing or shadow does the job. Radii: popover 12px on mac, 8px on Windows; cards 10px; controls 6–8px.
-- Motion 150–250ms, `ease`, never bouncy. The running test is a calm live gauge or line, not a spinner. Respect `prefers-reduced-motion`.
+**Rules:**
+- Neutral surfaces, colour only as a signal: green for a healthy result and a running test, amber for attention, red for failure.
+- Inter, 13px base, tight hierarchy, tabular numbers everywhere. Speeds count up smoothly to their value during a test, then settle.
+- Groups of rows with hairline dividers; no nested cards. Radii: popover 12px on mac, 8px on Windows; groups 10px; controls 6px.
+- Motion 120–280ms, never bouncy. The running test is a calm live line, not a spinner. Respect `prefers-reduced-motion`.
 - Dark and light both first-class. Follow OS, switchable in Settings.
 - macOS popover: translucent/vibrancy, frameless, anchored to the tray icon, hides on blur. Windows: Mica/acrylic on Win11, else solid, anchored to tray, correct DPI at 125/150/200%.
-- The popover **sizes to its content** (Margin's `fit_popover` command + ResizeObserver; reuse it) and opens straight on the result and the Test button. No title block eating the top. Margin learned this in v0.5.1.
+- The popover **sizes to its content** and opens straight on the result and the Test button. No title block eating the top.
 - Numbers need plain meaning: "Good for 4K video and calls", "Calls may stutter: latency jumps to 180 ms under load". Units always shown (Mbps, ms).
-- Visible focus ring (`--focus`, 2px, offset 3px). Full keyboard use. Screen-reader labels.
+- Visible focus ring (`--focus`, 2px, offset 2px). Full keyboard use. Screen-reader labels.
 - Designed states: never tested, testing, result, failed, offline, metered (test needs confirmation), stale result, Wi-Fi weak, router unreachable, DNS slow.
-- Settings get the same care as the popover. Margin's Settings structure is the model.
-- Bar: a 2026 indie app a designer shipped. Raycast, Linear, Arc, CleanShot, Ice. If a popover screenshot wouldn't get upvotes alone, it isn't done.
+- Settings get the same care as the popover: sections of rows with one-line hints, "Saves automatically".
+- Bar: a 2026 indie app a designer shipped. If a popover screenshot wouldn't get upvotes alone, it isn't done.
 
 **Tray icon:** monochrome template on mac (alpha only, adapts to menu bar), colored only if needed on Windows, legible at 16px on light and dark taskbars. Same metaphor on both. Candidates: a small gauge or ring that fills while testing and shows health at rest; optional speed text beside it on mac. Decide and justify in one line.
 
@@ -96,7 +98,7 @@ Maybe: compare to the speed you pay for; per-network history (home vs office); g
 ```
 src-tauri/src/core/{speedtest,backends,latency,diagnose,metered,history}.rs
 src-tauri/src/{tray,commands}.rs
-src/{App.vue, styles.css, design/, components/, components/ui/, components/settings/, lib/}
+src/{App.vue, design/, styles/, components/, components/ui/, components/settings/, lib/}
 tests/unit, tests/e2e
 changelogs/, CHANGELOG.md, docs/{plan,research,method,verification,releasing,install}.md
 scripts/ (release checks, manifest, checksums: port Margin's)
